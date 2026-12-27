@@ -4,14 +4,7 @@ Encrypts a message with **AES-256-GCM**, hides it in 400 to 1,000 video frames a
 
 [Read the paper](https://drive.google.com/file/d/1PMvY5raevR0bQhm9SWLN9nNHKOVoDWsT/view?usp=share_link) | [Sample media and results](https://drive.google.com/drive/folders/14fXWpIY3sSY_ugPZB3izdRYuehcSRkWs?usp=share_link)
 
-```mermaid
-flowchart LR
-    MSG[Message] --> SUM[MD5 checksum]
-    SUM --> ENC[AES-256-GCM<br/>encryption]
-    ENC --> LSB[Hide in chosen<br/>video frames]
-    LSB --> VID[Video with<br/>original audio]
-    VID --> DEC[Extract, decrypt<br/>and verify]
-```
+<img src="assets/flow.svg" alt="A message gets an MD5 checksum and AES-256-GCM encryption, is hidden in chosen video frames, rebuilt with the original audio, then extracted, decrypted and verified" width="100%">
 
 - **Looks unchanged:** 70 dB average PSNR, 120 dB at peak.
 - **Hidden index:** the list of frames that carry data can itself be hidden in a still image.
