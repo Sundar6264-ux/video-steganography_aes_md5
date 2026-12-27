@@ -1,51 +1,23 @@
-# 🔐 Video Steganography with AES & MD5
-> **Project timeline:** Initially built in **May 2024**; this README, Codebase updated **September 2025**.
+<img src="assets/banner.svg" alt="Video steganography: encrypted messages hidden inside video frames" width="100%">
 
+Encrypts a message with **AES-256-GCM**, hides it in 400 to 1,000 video frames and rebuilds a playable video with its original audio. The decoder finds the pieces, decrypts them and checks that nothing changed.
 
-Hide encrypted text **inside video frames** using **AES‑256‑GCM** and validate integrity with **MD5 checksums**.  
-The encoder embeds ciphertext into select frames via **LSB steganography** and rebuilds a playable video (audio preserved).  
+[Read the paper](https://drive.google.com/file/d/1PMvY5raevR0bQhm9SWLN9nNHKOVoDWsT/view?usp=share_link) | [Sample media and results](https://drive.google.com/drive/folders/14fXWpIY3sSY_ugPZB3izdRYuehcSRkWs?usp=share_link)
 
-The decoder extracts, verifies, and reconstructs the original plaintext.
-
----
-
-## 📂 Project Structure
-```
-├───src/
-├   ├── aes_utils.py            # AES‑256‑GCM encryption/decryption helpers
-├   ├── md5_utils.py            # MD5 checksum generation & verification
-├   ├── encode.py               # Encoder: hides encrypted messages inside video frames
-├   ├── decode.py               # Decoder: extracts and decrypts hidden messages
-├
-├── requirements.txt        # Python dependencies
-└── README.md
+```mermaid
+flowchart LR
+    MSG[Message] --> SUM[MD5 checksum]
+    SUM --> ENC[AES-256-GCM<br/>encryption]
+    ENC --> LSB[Hide in chosen<br/>video frames]
+    LSB --> VID[Video with<br/>original audio]
+    VID --> DEC[Extract, decrypt<br/>and verify]
 ```
 
-[Read the Paper (PDF)](https://drive.google.com/file/d/1PMvY5raevR0bQhm9SWLN9nNHKOVoDWsT/view?usp=share_link)
+- **Looks unchanged:** 70 dB average PSNR, 120 dB at peak.
+- **Hidden index:** the list of frames that carry data can itself be hidden in a still image.
+- **Two checks:** GCM detects tampering, and the checksum confirms the recovered text.
 
-📦 **Media files (not in repo):** download from this Drive folder and place them in the repo root:
-- Carrier video: `DustBunnyTrailer.mp4`
-- Optional still image for frame indices: `Hiddn.webp`
-- (Outputs will be created locally): `video.mov`, `image-enc.png`
-
-[Download/View Results](https://drive.google.com/drive/folders/14fXWpIY3sSY_ugPZB3izdRYuehcSRkWs?usp=share_link)
-
-> **Note:** The filename `Hiddn.webp` is just a placeholder. You can use any still image if you choose the “store indices in image” option.
-
----
-
-## ⚡ Features
-
-- 🔒 **AES‑256‑GCM** symmetric encryption for confidentiality and authenticity (via GCM tag).
-- 🧮 **MD5 checksum** computed over plaintext for an extra integrity snapshot.
-- 🧬 **LSB steganography** embeds encrypted chunks into selected video frames.
-- 🖼️ Optional: store **frame indices** in a still image.
-- 🎵 **Original audio preserved** when rebuilding the stego video.
-- ✅ Decoder **verifies checksum** and restores plaintext on success.
-
----
-
-## 🛠 Requirements
+## Requirements
 
 - **Python** 3.8+
 - **FFmpeg** available on your system `PATH`
@@ -81,13 +53,13 @@ pyfiglet
 
 ---
 
-## 🚀 Usage
+## Usage
 
-### 1️⃣ Encode a message
+### 1. Encode a message
 Run the encoder and follow prompts:
 
 ```bash
-python encode.py
+python src/encode.py
 ```
 - Enter the text you want to hide.
 - Provide frame indices when asked (e.g. `2 3 4 ... 89`).
@@ -96,11 +68,11 @@ python encode.py
   - A new `video.mov` is created with the hidden message.
   - If chosen, frame numbers are saved in `image-enc.png`.
 
-### 2️⃣ Decode a message
+### 2. Decode a message
 Run the decoder and follow prompts:
 
 ```bash
-python decode.py
+python src/decode.py
 ```
 - Provide the path to the stego video (e.g. `video.mov`).
 - Choose how to supply frame indices:
@@ -111,7 +83,7 @@ python decode.py
 
 ---
 
-## 🎯 Example (Interactive)
+## Example (Interactive)
 
 **Encoding**
 ```
@@ -121,32 +93,32 @@ Enter Text : Hello World
 
 **Decoding (sample output)**
 ```
-[MD5 verified ✓]
+[MD5 verified ]
 Decoded Message: Hello World
 ```
 
 ---
 
-## 🧩 How It Works (High Level)
+## How It Works (High Level)
 
-1. **Plaintext → Ciphertext**: `aes_utils.py` encrypts input using AES‑256‑GCM (random nonce per run).  
+1. **Plaintext → Ciphertext**: `aes_utils.py` encrypts input using AES-256-GCM (random nonce per run).  
 2. **Integrity Snapshot**: `md5_utils.py` computes MD5 over the plaintext for a lightweight check.  
 3. **Embedding**: `encode.py` splits ciphertext and embeds bits into specified video frames via LSB.  
 4. **Muxing**: frames are reassembled into `video.mov` while preserving original audio (via FFmpeg).  
 5. **Extraction**: `decode.py` reads frames, collects embedded bits, and reconstructs ciphertext.  
-6. **Decryption + Verify**: decrypt via AES‑GCM, compare plaintext MD5 with stored MD5, print message.
+6. **Decryption + Verify**: decrypt via AES-GCM, compare plaintext MD5 with stored MD5, print message.
 
 ---
 
-## ⚖️ Security Notes (Read Before Use)
+## Security Notes (Read Before Use)
 
 - **GCM already provides integrity/authenticity.** MD5 here is an *additional* lightweight check and **not** a substitute for cryptographic authenticity.  
-- **MD5 is not collision‑resistant.** Do **not** use MD5 for security decisions in adversarial settings; rely on AES‑GCM’s auth tag.  
+- **MD5 is not collision-resistant.** Do **not** use MD5 for security decisions in adversarial settings; rely on AES-GCM’s auth tag.  
 - **Operational security matters.** Steganography can be detected with advanced analysis. Treat this as an educational/demo tool.
 
 ---
 
-## 🧪 Troubleshooting
+## Troubleshooting
 
 - **FFmpeg not found**: Ensure `ffmpeg` is installed and on your `PATH` (e.g., `ffmpeg -version` prints a version).  
 - **Codec/format errors**: Convert your carrier video to a standard codec (e.g., H.264 MP4) before encoding.  
@@ -155,21 +127,20 @@ Decoded Message: Hello World
 
 ---
 
-## 📜 License
-
-Add your preferred license (e.g., MIT, Apache‑2.0) here.
-
----
-
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - OpenCV for video handling
 - Stegano for steganographic primitives
-- PyCryptodome for AES‑GCM
+- PyCryptodome for AES-GCM
 - FFmpeg for muxing
 
 ---
 
-## 📣 Disclaimer
+## Disclaimer
 
 This repository is for **educational and research** purposes. Ensure you have legal rights to any media you process and comply with local laws and institutional policies.
+
+
+---
+
+Built by [Soma Sundar Mamilla](https://somasundar.dev) | [LinkedIn](https://www.linkedin.com/in/soma-mamilla) | [More projects](https://github.com/Sundar6264-ux)
