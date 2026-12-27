@@ -1,12 +1,12 @@
-<img src="assets/banner.svg" alt="Video steganography: encrypted messages hidden inside video frames" width="100%">
+<picture><source media="(max-width: 767px)" srcset="assets/banner-mobile.svg"><img src="assets/banner.svg" alt="Video steganography: encrypted messages hidden inside video frames" width="100%"></picture>
 
-Encrypts a message with **AES-256-GCM**, hides it in 400 to 1,000 video frames and rebuilds a playable video with its original audio. The decoder finds the pieces, decrypts them and checks that nothing changed.
+Encrypts a message with **AES-256-GCM**, hides it across about 100 frames of a video and rebuilds a playable file with its original audio. The decoder finds the pieces, decrypts them and checks that nothing changed.
 
 [Read the paper](https://drive.google.com/file/d/1PMvY5raevR0bQhm9SWLN9nNHKOVoDWsT/view?usp=share_link) | [Sample media and results](https://drive.google.com/drive/folders/14fXWpIY3sSY_ugPZB3izdRYuehcSRkWs?usp=share_link)
 
-<img src="assets/flow.svg" alt="A message gets an MD5 checksum and AES-256-GCM encryption, is hidden in chosen video frames, rebuilt with the original audio, then extracted, decrypted and verified" width="100%">
+<picture><source media="(max-width: 767px)" srcset="assets/flow-mobile.svg"><img src="assets/flow.svg" alt="A message gets an MD5 checksum and AES-256-GCM encryption, is hidden in chosen video frames, rebuilt with the original audio, then extracted, decrypted and verified" width="100%"></picture>
 
-- **Looks unchanged:** 70 dB average PSNR, 120 dB at peak.
+- **Looks unchanged:** in five test videos of about 400 to 1,100 frames, PSNR ran from about 60 to 120 dB. PSNR measures how close a copy is to the original, and higher is closer. The [paper](https://drive.google.com/file/d/1PMvY5raevR0bQhm9SWLN9nNHKOVoDWsT/view?usp=share_link) lists each test.
 - **Hidden index:** the list of frames that carry data can itself be hidden in a still image.
 - **Two checks:** GCM detects tampering, and the checksum confirms the recovered text.
 
@@ -80,7 +80,7 @@ python src/decode.py
 
 **Encoding**
 ```
-Enter text to hide inside image.
+Enter text to hide inside video.
 Enter Text : Hello World
 ```
 

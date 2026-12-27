@@ -100,7 +100,7 @@ def clean_tmp(path="./tmp"):
 
 def main():
     f_name = '/Users/somasundar/Desktop/marvelteaser.mp4'
-    TEXT_TO_ENCODE1 = input("Enter text to hide inside image. \n Enter Text : ")
+    TEXT_TO_ENCODE1 = input("Enter text to hide inside video. \n Enter Text : ")
     Original_Checksum = MD5_Utils.md5_checksum(TEXT_TO_ENCODE1)
     TEXT_TO_ENCODE = Original_Checksum + TEXT_TO_ENCODE1
     #print(len(TEXT_TO_ENCODE))
